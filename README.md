@@ -1,4 +1,4 @@
-# RyvSoft AI — AI agent and AI workspace inside Dynamics 365 Finance & Operations (D365 F&O)
+# RyvSoft AI — AI agent, AI workspace, AI Reporting and AI Flows inside Dynamics 365 Finance & Operations (D365 F&O)
 
 > **RyvSoft AI** by [RyvSoft](https://ryvsoft.com) is the AI agent that lives **inside** Dynamics 365 Finance & Operations: it does the work, not just answers. It runs as X++ on your F&O server, with no portal and no copy of your data, sees only what the signed-in user may see, and saves nothing until the user clicks **Confirm**.
 >
@@ -8,8 +8,9 @@
 
 ![Platform](https://img.shields.io/badge/platform-Dynamics%20365%20F%26O-0078D4)
 [![Microsoft AppSource](https://img.shields.io/badge/Microsoft%20AppSource-available-0078D4)](https://marketplace.microsoft.com/en-us/product/ryvsoft.ryvsoft-ai)
-![Status](https://img.shields.io/badge/status-released-brightgreen)
-![Version](https://img.shields.io/badge/version-1.5.0-blue)
+![Status](https://img.shields.io/badge/status-1.5%20released%20%7C%201.6%20in%20validation-brightgreen)
+![Version](https://img.shields.io/badge/version-1.6.0-blue)
+![AI Flows](https://img.shields.io/badge/new-AI%20Flows-orange)
 ![Providers](https://img.shields.io/badge/LLM-Anthropic%20Claude%20(tested)%20%7C%20OpenAI%20(tested)%20%7C%20Azure%20OpenAI%20(preview)-6E40C9)
 ![License](https://img.shields.io/badge/license-proprietary-lightgrey)
 
@@ -33,7 +34,7 @@ A credit controller asks which customers are more than 60 days overdue; the answ
 
 > **Status: Released (1.5).** The agent loop runs entirely on the F&O server: steps are shown live while it works, long tasks can move to a background batch job so the browser can be closed, and every change is confirmed in X++. New in 1.5: [AI Bot access by security role](docs/RELEASE_NOTES.md): give tools, agents, tables and knowledge to a role once, limited to the companies the role is assigned for, instead of setting up every user; agent library export and import as one JSON file with no length limit; standard F&O reports as PDF, Excel, Word or CSV in the chat; and AI workspace page sharing, buttons, and trend, pie, pivot and record card widgets. New in the 1.4 update: the [agent activity log](docs/RELEASE_NOTES.md), which records every session, so an administrator sees who asked the agent what, what it did and what changed, and knowledge base access per user. New in 1.4: AI Reporting, which fills your own Excel, XML, JSON, CSV and text templates with F&O data and adds an **AI Reports** button to the forms whose records feed a report, agents in the Agent Library that help build workspace pages and reports, and the [External API](#external-api), so your own systems can ask the agent the way your people do. New in 1.3: scheduled agent runs (an agent works through the batch queue on a schedule or on demand, reports in the morning and leaves any change waiting for one Confirm), linked workspace widgets (select a row in one block, the linked blocks follow), and a clear answer when the admin has switched a tool off for an agent. New in 1.2: a background job that changes data runs from a plan the user approves before launch, form actions run on the server without opening the form in the user's browser, and the AI workspace lets you build your own pages from F&O data. The **Anthropic Claude** (including Anthropic-compatible APIs) and **OpenAI** providers are tested end to end; the **Azure OpenAI** provider is implemented and in validation. We are onboarding the first pilot customers — see [Licensing](#licensing).
 
-> **Coming in 1.6 (in validation, not yet available).** Access rights through standard F&O security: table, field, record level security and company checks in the agent's tools, widgets and reports; a clerk and an administrator role for each tool; and **AI flows**, automation inside F&O with triggers, approvals and transactions. See the [release notes](docs/RELEASE_NOTES.md).
+> **New in 1.6 (in validation, rolling out to customers after installation tests).** **[AI Flows](#ai-flows)**: automation inside F&O with triggers, F&O data and operations, approvals, transactions (ttsbegin / ttscommit / ttsabort), e-mail, HTTP and AI blocks. Access rights through standard F&O security: table, field, record level security (XDS) and company checks in the agent's tools, widgets and reports, and a clerk and an administrator role for each tool. Lower model cost: the provider's prompt cache keeps the tools, system prompt and history, and every model call's token use is in the activity log. See the [release notes](docs/RELEASE_NOTES.md).
 
 ---
 
@@ -191,6 +192,18 @@ Fill your own file templates with F&O data, without a developer: Excel workbooks
 - **Run it where the record is** — an **AI Reports** button appears on the F&O forms whose records feed a report and runs the published report for the selected record; every run is kept with its file.
 - **Help in the chat** — the AI Reporting agents of the Agent Library explain, debug and build reports.
 
+## AI Flows
+
+*New in 1.6, in validation.* Automation inside F&O in the style of Power Automate: a flow reacts to a trigger, reads and changes F&O data, asks people for approval, calls services and AI, and keeps a history of every run. **Navigation:** RyvSoft AI > Workspaces > AI flows.
+
+- **Triggers** — start manually, on a schedule (standard recurrence), on a standard F&O business event, when a record changes (any table; one run per change or collected into one run), after a sales invoice is posted, or when another flow calls it. A trigger can have a start condition and a limit on runs at the same time.
+- **Blocks** — read, create, update and delete F&O records; run F&O operations and reports (PDF, Excel, Word, CSV); condition, switch, for each, repeat until, try, variables, parse JSON, wait; compose, select, filter, join, CSV and HTML tables, XML; create files and attach them to records; ask for approval; send e-mail, notify, HTTP request; AI block; call another flow, end, terminate.
+- **Transactions** — **ttsbegin**, **ttscommit** and **ttsabort** save the changes of several blocks together or none of them, as in X++. An error inside a transaction rolls everything back and the flow continues on the *failed* path. Every path is checked before a flow can be activated.
+- **Safe changes** — each flow has a change mode: *Approval* (default: every change waits for a person), *Direct* or *Read only*. A flow runs as its run-as user and sees and changes only what that user may.
+- **Who starts a flow** — an access list per flow (users or security roles); people on it start the flow in **Start flows and see runs**, and the flow runs as them.
+- **Run history** — every run with its steps, outputs and messages, with Retry and Resubmit; failed runs and approvals waiting for you have their own tiles.
+- **Design** — a drag-and-drop designer with checks, values from earlier blocks and formulas; in the chat, the AI flow designer agent builds and test-runs a draft (a test run changes nothing) that a person activates.
+
 ## Capabilities at a glance
 
 **Data** — natural-language queries across any table the user is allowed to see, record lookup, counts and aggregates, relation exploration, field-level reads.
@@ -272,7 +285,6 @@ The [installation guide](docs/INSTALLATION.md) describes how a build is deployed
 
 ## Roadmap
 
-- **AI Flows** — Logic Apps–style automation inside F&O: triggers (for example after a sales invoice is posted, on a schedule or when a record changes), F&O data and operations, conditions, loops, parallel branches, transactions, approvals, e-mail, HTTP and AI blocks; draw a flow or let the agent propose one. Part of 1.6, in validation; [ask for early access](mailto:yevgenii@ryvsoft.com?subject=AI%20Flows%20early%20access).
 - More agents in the [Agent Library](docs/AGENT_LIBRARY.md) (tax reporting preparation, bank reconciliation)
 - Microsoft Teams front-end
 - Usage analytics and cost dashboard per user / agent

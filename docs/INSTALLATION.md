@@ -43,6 +43,7 @@ Version 1.6 (in validation, not yet available) adds ready-made roles: a clerk an
 - Endpoint URL, API key (stored encrypted), Model ID, Max tokens
 - Azure OpenAI only: Deployment name, API version
 - Click **Test Connection**
+- Version 1.6, full edition only: on the **License** page, send the Microsoft Entra tenant ID shown there to RyvSoft, paste the licence text you receive into **New license** and click **Apply license**. Until then the RyvSoft AI pages, menu items, batch jobs, flows and the External API stop with a message that gives the tenant ID; the AI Bot parameters stay open so the licence can be entered
 
 ## 4. Initialize users
 

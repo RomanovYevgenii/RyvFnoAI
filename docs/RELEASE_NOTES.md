@@ -4,6 +4,12 @@
 
 > Version 1.6 is built and tested on our development environment. It is **not yet available to customers**: it is released once its installation tests pass. The current release is 1.5. This section describes what 1.6 will contain and may still change.
 
+### Licence key (full edition)
+
+- The full edition is activated with a licence key for your Microsoft Entra tenant, with a first and last day and a number of users. It is entered on **AI Bot parameters > License** and checked inside your environment with a signature; nothing is sent to RyvSoft.
+- Without a valid key, RyvSoft AI's pages, menu items, batch jobs, flow triggers and the External API stop with a message that gives the tenant ID to send to RyvSoft. Standard F&O pages and jobs are not affected, and the AI Bot parameters stay open so the key can be entered.
+- More users than licensed shows a warning on the License page and never stops anyone.
+
 ### Access rights through standard F&O security
 
 **Tables.** The AI Bot's record, SQL and file export tools, AI workspace widgets and report drafts now check more than the table permission. For a standard table, the user also needs access to a menu item that works with the table, with the matching right to read, change, create or delete, as in the F&O client. Data entities are checked with their own data service rights. Through the record tools, only system administrators can change system tables.

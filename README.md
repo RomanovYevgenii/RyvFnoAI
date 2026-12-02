@@ -33,6 +33,8 @@ A credit controller asks which customers are more than 60 days overdue; the answ
 
 > **Status: Released (1.5).** The agent loop runs entirely on the F&O server: steps are shown live while it works, long tasks can move to a background batch job so the browser can be closed, and every change is confirmed in X++. New in 1.5: [AI Bot access by security role](docs/RELEASE_NOTES.md): give tools, agents, tables and knowledge to a role once, limited to the companies the role is assigned for, instead of setting up every user; agent library export and import as one JSON file with no length limit; standard F&O reports as PDF, Excel, Word or CSV in the chat; and AI workspace page sharing, buttons, and trend, pie, pivot and record card widgets. New in the 1.4 update: the [agent activity log](docs/RELEASE_NOTES.md), which records every session, so an administrator sees who asked the agent what, what it did and what changed, and knowledge base access per user. New in 1.4: AI Reporting, which fills your own Excel, XML, JSON, CSV and text templates with F&O data and adds an **AI Reports** button to the forms whose records feed a report, agents in the Agent Library that help build workspace pages and reports, and the [External API](#external-api), so your own systems can ask the agent the way your people do. New in 1.3: scheduled agent runs (an agent works through the batch queue on a schedule or on demand, reports in the morning and leaves any change waiting for one Confirm), linked workspace widgets (select a row in one block, the linked blocks follow), and a clear answer when the admin has switched a tool off for an agent. New in 1.2: a background job that changes data runs from a plan the user approves before launch, form actions run on the server without opening the form in the user's browser, and the AI workspace lets you build your own pages from F&O data. The **Anthropic Claude** (including Anthropic-compatible APIs) and **OpenAI** providers are tested end to end; the **Azure OpenAI** provider is implemented and in validation. We are onboarding the first pilot customers — see [Licensing](#licensing).
 
+> **Coming in 1.6 (in validation, not yet available).** Access rights through standard F&O security: table, field, record level security and company checks in the agent's tools, widgets and reports; a clerk and an administrator role for each tool; and **AI flows**, automation inside F&O with triggers, approvals and transactions. See the [release notes](docs/RELEASE_NOTES.md).
+
 ---
 
 ## Why native matters
@@ -72,7 +74,7 @@ It is not a chatbot bolted onto an export. It runs natively in X++, next to your
 | **Nothing is written without your click (by default)** | Record, form and class tools prepare a change and show the exact preview in the panel; only your **Confirm** saves it, enforced in X++. The live-form recorder is off by default. If the record changed after the preview, nothing is saved and you get a fresh preview. Bulk changes ("block all customers in group 30") need one confirmation |
 | **Large exports, the standard way** | Exports of hundreds of thousands of rows run as a standard F&O batch job (CSV, zipped CSV, or Excel split across sheets); the file is attached to the chat session and downloaded from the panel. Tested with 270,000+ rows |
 | **Files and voice in the chat** | Attach an image, PDF, Word or Excel file, or a text file such as CSV, JSON or XML, to your question (for example, a scanned invoice to check against F&O); long files are read in parts. Speak instead of typing with the microphone button. Reports and exports appear in a *Files* list in the panel |
-| **Granular control** | Per-user allow-lists for **tools** and **agents** on top of standard D365FO role security; table-level restrictions enforced at runtime for every data tool, including raw SQL reads (tables in joins, comma lists, subqueries and CTEs are all checked) |
+| **Granular control** | Per-user allow-lists for **tools** and **agents** on top of standard D365FO role security; table checks in the record, SQL and file export tools, including joins, comma lists, subqueries and CTEs (field checks from 1.6). The [release notes](docs/RELEASE_NOTES.md) list the known limits |
 | **Extensible by partners and customers** | Build your own tools without changing RyvSoft AI code: in X++ in your own model, registered through a published extension point, or as an MCP server in any language (Jira, Confluence, GitHub, internal APIs work the same way). Custom and remote tools appear next to the built-in ones and follow the same per-user permissions |
 | **Knows your company** | Built-in knowledge base with semantic search (RAG): upload policies, procedures, manuals; the agent cites them in answers |
 | **Multi-agent** | Define specialised agents (AP clerk, inventory analyst, month-end closer) with their own instructions and tool sets; agents can delegate to each other |
@@ -164,7 +166,7 @@ Build an F&O page by describing each block in plain words — no developer neede
 - **Linked blocks (new in 1.3)** — select a row in one block and the blocks linked to it show that record's data (master–detail).
 - **New cards (1.5)** — trend by day, week, month, quarter or year; pie and donut; pivot with heat map and totals; KPI with period, change, sparkline and target; record card with totals. Click a bar, slice or pivot cell and the linked blocks filter to it.
 - **Buttons and sharing (1.5)** — buttons open the selected record in its form, ask the agent about it in a new chat or export a grid to CSV. A page can be shared with users, a security role or everyone; viewers see it read-only with their own data rights and can make a copy.
-- **Same security as F&O** — every block reads with the user's own permissions and company access, cloud or on-premises.
+- **Rights checked when data is read** — each block checks the user's rights to its tables (and from 1.6 to its fields) and reads with record level security, cloud or on-premises.
 - **Switched on by an administrator** — AI blocks and action buttons are off until an administrator turns on **Enable preview widget types** in the AI Bot parameters.
 
 **▶️ See it work (27 seconds):** open a desk page, add a block by typing *"Bar chart: how many open invoices each customer has"*, check it and save, then ask the AI Bot about customer US-001.
@@ -240,7 +242,8 @@ Pricing and partner terms on request (see [Contact](#contact)).
 - API keys stored encrypted; keys and system prompts are never exposed through OData or DMF. Agent instructions are exported only through the agents entity, which is for administrators.
 - Chat sessions are private — a user can only see their own conversations.
 - Agent activity log for administrators: who asked what, which tools ran, which were denied, and every change with its outcome. Retention is set in the parameters and applied by a batch job.
-- The agent always acts as the signed-in user; it cannot exceed that user's D365FO permissions.
+- In the chat, the agent works as the signed-in user. Its record, SQL and file export tools check that user's rights to tables and fields. The [release notes](docs/RELEASE_NOTES.md) list the known limits.
+- Coming in 1.6 (in validation): a clerk and an administrator role for each tool, plus **RyvSoft AI clerk** and **RyvSoft AI administrator** for everything; table rights through the menu items F&O uses; record level security and company access in SQL; buttons checked as menu item rights.
 
 ## Requirements
 
@@ -269,7 +272,7 @@ The [installation guide](docs/INSTALLATION.md) describes how a build is deployed
 
 ## Roadmap
 
-- **AI Flows** — Logic Apps–style automation inside F&O: triggers (for example after a sales invoice is posted, on a schedule or from your own X++), F&O data and operations, conditions, loops, parallel branches, approvals, e-mail, HTTP and AI blocks; draw a flow or describe it and let the agent build it. In development; [ask for early access](mailto:yevgenii@ryvsoft.com?subject=AI%20Flows%20early%20access).
+- **AI Flows** — Logic Apps–style automation inside F&O: triggers (for example after a sales invoice is posted, on a schedule or when a record changes), F&O data and operations, conditions, loops, parallel branches, transactions, approvals, e-mail, HTTP and AI blocks; draw a flow or let the agent propose one. Part of 1.6, in validation; [ask for early access](mailto:yevgenii@ryvsoft.com?subject=AI%20Flows%20early%20access).
 - More agents in the [Agent Library](docs/AGENT_LIBRARY.md) (tax reporting preparation, bank reconciliation)
 - Microsoft Teams front-end
 - Usage analytics and cost dashboard per user / agent

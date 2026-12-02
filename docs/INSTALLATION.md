@@ -32,6 +32,8 @@ Add the duties to roles of your choice:
 | Run AI Reporting reports | Users who run published AI Reporting reports |
 | AI Bot external access | The F&O user an external system signs in as (see [External API](EXTERNAL_API.md)) |
 
+Version 1.6 (in validation, not yet available) adds ready-made roles: a clerk and an administrator role for each tool, and **RyvSoft AI clerk** and **RyvSoft AI administrator** for everything. When you upgrade to 1.6, follow the upgrade steps in the [release notes](RELEASE_NOTES.md): review the roles of your users, publish your AI Reporting reports again after reviewing them, and test the main agents, widgets and reports as an ordinary user, not as a system administrator.
+
 ## 3. Configure the provider
 
 **RyvSoft AI → Setup → AI Bot parameters**

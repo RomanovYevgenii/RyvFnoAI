@@ -2,7 +2,7 @@
 
 ## Overview
 
-RyvSoft AI adds an AI-powered assistant to Dynamics 365 Finance & Operations. Users interact with the AI through a chat interface embedded in D365FO forms. The AI can query data, create and update records, generate reports, navigate forms, and execute complex multi-step workflows — all controlled by per-user permissions. This guide describes release 1.4.
+RyvSoft AI adds an AI-powered assistant to Dynamics 365 Finance & Operations. Users interact with the AI through a chat interface embedded in D365FO forms. The AI can query data, create and update records, generate reports, navigate forms, and execute complex multi-step workflows — all controlled by per-user permissions. This guide describes release 1.5. Version 1.6 is in validation and not yet available; the [release notes](RELEASE_NOTES.md) describe what it changes.
 
 ---
 
@@ -417,6 +417,17 @@ Six duties come with RyvSoft AI; add them to roles of your choice.
 
 RyvSoft AI also ships the security role **AI Bot access administrator**, which maintains AI Bot access setup only.
 
+### Roles and access checks in 1.6 (in validation)
+
+Version 1.6 is not yet available. It changes security as follows; see the [release notes](RELEASE_NOTES.md) for the details, the upgrade steps and the known limits.
+
+- **Roles:** a clerk and an administrator role for each tool (AI Bot, AI workspace, AI Reporting, AI flows), plus **RyvSoft AI clerk** (all clerk duties) and **RyvSoft AI administrator** (everything). **AI Bot access administrator** and **RyvSoft AI integration** stay as they are. The duties keep their AOT names; *View the AI workspace*, *Maintain AI Reporting definitions* and *Run AI Reporting reports* are renamed **AI workspace clerk**, **AI Reporting administrator** and **AI Reporting clerk**. Building workspace pages moves from the AI Bot clerk duty to the AI workspace clerk duty, and sharing to the AI workspace administrator duty.
+- **Tables and fields:** a table needs a menu item that works with it, with the matching right; data entities use their data service rights; field rights apply to SQL, record tools, exports, widgets and report drafts.
+- **SQL:** a table limited for the user by an XDS policy is refused, and per-company tables are limited to the user's companies.
+- **X++ code tools:** `call_method` and `run_class_chain` need a right to a menu item that runs the class.
+- **Buttons:** Confirm, the AI workspace edit and share buttons, and Publish, Unpublish and Create derived report in AI Reporting are menu item rights checked on the server.
+- **Published reports** run without the runner's own data rights; the publisher's rights are checked at publishing. Anyone with the right to run reports can run them, and anyone with the run history right sees other people's runs.
+
 ### User- and Role-Level Controls
 
 Beyond F&O security, what the AI may do for a user is controlled in AI Bot access setup, by the user's own row or by the Role rows of the security roles they hold:
@@ -448,4 +459,4 @@ Beyond F&O security, what the AI may do for a user is controlled in AI Bot acces
 | The agent says the label index is not built or out of date | Run **Refresh label index** in AI Bot parameters > Additional configuration |
 | The model answer times out | Raise **Model response timeout (seconds)** in AI Bot parameters |
 | No AI block or action widget in the workspace palette | Set **Enable preview widget types** in AI Bot parameters > Additional configuration |
-| No AI Reports button on a form | A report question must be taken from the open record, and the user needs the Run AI Reporting reports duty; see the report's Readiness tab |
+| No AI Reports button on a form | A report question must be taken from the open record, and the user needs the Run AI Reporting reports duty (AI Reporting clerk from 1.6); see the report's Readiness tab |

@@ -1,5 +1,135 @@
 # RyvSoft AI — Release Notes
 
+## 1.6 — in validation (not yet available)
+
+> Version 1.6 is built and tested on our development environment. It is **not yet available to customers**: it is released once its installation tests pass. The current release is 1.5. This section describes what 1.6 will contain and may still change.
+
+### Access rights through standard F&O security
+
+**Tables.** The AI Bot's record, SQL and file export tools, AI workspace widgets and report drafts now check more than the table permission. For a standard table, the user also needs access to a menu item that works with the table, with the matching right to read, change, create or delete, as in the F&O client. Data entities are checked with their own data service rights. Through the record tools, only system administrators can change system tables.
+
+**Fields.** Field rights are checked in SQL, `query_data`, exports, record changes (before the card and again at Confirm), AI workspace widgets and report drafts. A hidden field cannot be selected, filtered on or sorted by. A hidden field that belongs to a relation or key can still join tables, but its value cannot be shown or compared with anything else.
+
+**Record level security and companies in SQL.** SQL from `run_query`, the export tools and AI Reporting is refused when it reads a table that an XDS security policy limits for the user; `query_data` reads such a table and applies the policy. Every per-company table in SQL is limited to the companies the user may select, as F&O decides it. Reports set to read "all user companies" use the same companies.
+
+**The AI Bot's own data.** When an ordinary user asks the agent about RyvSoft AI's own data, they get only:
+
+- their own chats, change cards, activity log, memories and AI Reporting runs;
+- their own AI workspace pages and the pages shared with them.
+
+Tables with keys and credentials are for system administrators only.
+
+**X++ code tools.** `call_method` and `run_class_chain` need a right to a menu item that runs the class, so a user can call only code they could also start from the client. A class that no menu item runs, such as a service or a helper class, is for system administrators only. A table method needs every right to the table; a display method needs only read. The check is made before the card is shown.
+
+**Buttons are menu items.** The buttons of RyvSoft AI's own controls are action menu items checked on the server, so security roles decide who may use them: **Confirm** in the AI Bot; create, change, delete and share in the AI workspace; start, save draft, activate and run in AI flows; **Publish**, **Unpublish** and **Create derived report** in AI Reporting.
+
+### Security roles
+
+Each tool has a clerk role and an administrator role, and two roles cover everything:
+
+| Role | For |
+|---|---|
+| RyvSoft AI clerk | Everything a clerk does: chat with agents, build and use their own AI workspace pages, run AI reports, start the AI flows they have access to |
+| RyvSoft AI administrator | Set up RyvSoft AI as a whole |
+| AI Bot clerk / AI Bot administrator | Chat with agents / set up the AI Bot |
+| AI workspace clerk / AI workspace administrator | Build and use their own workspace pages / also share pages |
+| AI Reporting clerk / AI Reporting administrator | Run AI reports / also design, publish, export and import them |
+| AI flow clerk / AI flow administrator | Start the flows they have access to and approve their steps / design, activate and follow every flow |
+| AI Bot access administrator | Maintain AI Bot access setup (unchanged) |
+| RyvSoft AI integration | The F&O user an external system signs in as (unchanged) |
+
+Roles add up. Privileges sit only inside duties, so you can also build your own roles from the duties. Released roles and duties keep their AOT names, so existing assignments keep working, but some labels change: the duties *View the AI workspace*, *Maintain AI Reporting definitions* and *Run AI Reporting reports* are now **AI workspace clerk**, **AI Reporting administrator** and **AI Reporting clerk**; the roles *RyvSoft AI user* and *AI Reporting designer*, where you have them, are now **RyvSoft AI clerk** and **AI Reporting administrator**.
+
+The AI workspace rights moved out of the AI Bot duties into the AI workspace duties. The **AI workspace clerk** duty (formerly *View the AI workspace*) now also builds the user's own pages, and sharing pages is in the **AI workspace administrator** duty.
+
+### AI Reporting: rights when publishing and running
+
+- **Publishing** needs the right to change reports. The publisher also needs rights to the tables, fields, range fields and SQL in the report's data set. Missing rights to the data are shown in the report's readiness list.
+- **Running a published report** needs the right to run AI Reporting reports, but no longer the user's own rights to each table and field: the publisher's rights were checked at publishing. Record level security and the user's companies still limit SQL, as above. Drafts are still checked against the rights of the person who runs them.
+- **Parameters:** in a published report, a parameter value can no longer be a condition. Lists, ranges and wildcards still work.
+
+**Before you update:** there is no access list per report. Anyone with the right to run AI Reporting reports can run published reports, also when they have no rights to the data in them. Anyone who can open the run history can also see other people's runs and their files. Review the roles that give these rights, and do not publish confidential data until you have done so.
+
+### AI Reporting
+
+- **Export and import reports.** **Export reports** and **Import reports** on the Reports form move reports with their base reports, data sets, templates (current file) and the macros they use as one JSON file. The import checks the whole file, shows a preview and runs in one transaction. Publication state, destinations, runs and file version numbers are not carried: publish the reports again in the target environment.
+- **File names with parameters.** The output file name can use `{{ParameterName}}` of a report parameter besides `{{ReportId}}` and `{{RunDate}}`, for example `EInvoice_{{InvoiceId}}.xml`. The readiness list warns about a marker that nothing can fill.
+- **Faster runs.** Queries are built once per run and read only the fields they use, CSV and text output is streamed, and Excel styles are set per column.
+- The **Runs** menu item and form are now called **AI Reporting runs**.
+
+### AI Bot
+
+- **The agent knows where you are.** It follows the form and record you have open, also after Back or closing a dialog, and the AI workspace page that is open. The selected record is passed on only when you may read its table.
+- **Context on every step.** The session context (user, company, date, open form, memories) is sent with every step of a request, not only the first, so the agent keeps it through long tool loops.
+- **Lower model cost.** Text that changes on every call is no longer part of the system prompt, so providers that cache prompts keep the tools, the system prompt and the history in their cache. In our measurements most of the input of a request (over 90%) was read from the cache.
+- **Token use in the activity log.** A new event type, **Model call**, records the input, cache-read, cache-write and output tokens of every model call.
+- **Clearer results.** Errors from the agent's own attempts no longer appear in your message bar; the agent still gets them. A bulk change that saved only some rows shows the counts and the reasons on its card. Long values on confirmation cards wrap, and wide tables scroll inside the card.
+- **Tool fixes.** `delegate_to_agent` gives the sub-agent its own iteration budget; `run_class_chain` takes enum values by name and stops with the valid names when one is unknown; date-time fields can be written by the record tools; a `create_record` preview no longer uses up a number from a continuous number sequence. **Confirm all** saves the chat history once for all cards.
+- **Initialize Knowledge** no longer describes RyvSoft AI's own objects, which made the system prompt longer without helping.
+- Faster chat: lighter reads per step, and the chat stops polling while its browser tab is hidden.
+
+### AI workspace
+
+- **Realtime AI blocks run.** A block in Realtime mode now runs the agent when the page opens, on Refresh or at the block's interval (at least 60 seconds), with the viewer's rights in the block's company. On a shared page it may use only a short list of read tools: no web access, MCP tools, other agents or changes.
+- A loading card shows while a page, a form or a change is loading.
+- Numbers are formatted in the F&O user's language, not the browser's.
+- A page in edit mode can be left for another page.
+- Faster pages: rows are paged by position, the page list needs fewer queries, and replies carry only new results.
+
+### AI flows (new)
+
+Automation inside F&O in the style of Power Automate. A flow reacts to a trigger, reads and changes F&O data, asks people for approval, calls services and AI, and keeps a history of every run. **Navigation:** RyvSoft AI > Workspaces > AI flows, with the tiles **Waiting for my approval** and **Failed flow runs**.
+
+- **Triggers:** Start manually, On a schedule (standard recurrence), Business event (standard F&O business events), Record changed (any table; one run per change, or collected into one run), Sales invoice posted, Called by a flow. A trigger can have a start condition and a limit on runs at the same time.
+- **Blocks:**
+
+  | Group | Blocks |
+  |---|---|
+  | F&O data | Read data, Create record, Update record, Delete record |
+  | F&O operations | Run F&O operation, Run report (PDF, Excel, Word, CSV) |
+  | Logic | Condition, Switch, For each, Repeat until, Try, ttsbegin, ttscommit, ttsabort, Set variable, Increment variable, Append to variable, Parse JSON, Wait |
+  | Data operations | Compose, Select, Filter array, Join, Create CSV table, Create HTML table, Parse XML, Select in XML |
+  | Files | Create file, Attach file to record |
+  | People | Ask for approval |
+  | Output | Send e-mail (with attachments), Notify, HTTP request |
+  | AI | AI block |
+  | Flow | Call flow, End, Terminate |
+
+- **Transactions:** **ttsbegin**, **ttscommit** and **ttsabort** save the changes of several blocks together, or none of them, as in X++. They can be nested; an error rolls back everything up to the outermost ttsbegin. Every path is checked before a flow can be activated.
+- **Changes:** each flow has a change mode: *Approval* (default; every change waits for a person), *Direct* or *Read only*. A flow runs as its run-as user and can only see and change what that user may.
+- **Who starts a flow:** an access list per flow (users or security roles). People on it start the flow in **Start flows and see runs**, and the flow runs as them.
+- **Run history:** every run with its steps, outputs and messages; **Retry** and **Resubmit** for people who can change flows. Outputs of a block can be hidden from the history.
+- **Design:** a drag-and-drop designer with checks, values from earlier blocks and formulas. In the AI Bot, the agent can read, check and test-run flows (a test run changes nothing), propose a draft that a person activates, and start flows.
+- **Dispatcher:** activating a flow schedules the dispatcher batch job, which starts runs from events and schedules. The Record changed trigger with the database log reads only the companies of the flow, through the standard index, and works across companies.
+- **Clean-up:** **Periodic tasks > Clean up > Clean up AI flow runs** deletes finished runs.
+
+### Fixes
+
+- Users without administrator rights can open the AI Bot from the settings menu.
+- **Maintain AI workspace** and **Share AI workspace pages** now give their create and delete rights after a security synchronization.
+- When another session is opened while the chat is open, the chat shows the chosen session.
+
+### Upgrade steps
+
+1. Run a database synchronization (new tables for AI flows, new fields and indexes).
+2. **Review the roles of your RyvSoft AI users.** Assign the new clerk and administrator roles, or add their duties to your own roles:
+   - users who build AI workspace pages need the **AI workspace clerk** duty, and users who share pages the **AI workspace administrator** duty; the AI Bot duties no longer give these rights;
+   - roles that had *View the AI workspace* can now build their own pages;
+   - roles that you built from single privileges need the privilege **Confirm AI Bot changes** for the Confirm button.
+3. A table that a role reaches only through a service, a batch job or a data entity may now be refused as a table. The role then needs a menu item that works with that table.
+4. Check the agents that use `call_method` or `run_class_chain`: a class that no menu item runs now works only for system administrators.
+5. Review the AI Reporting reports that are already published, because their publishers were not checked. Then publish again the ones you want to keep.
+6. Review who can run AI Reporting reports and open the run history.
+7. Test the most important agents, widgets and reports as an ordinary user, not as a system administrator.
+
+### Known limits
+
+- XDS security policies of roles that a user gets only through a Microsoft Entra security group are not considered in SQL.
+- SQL checks the rights to the tables and views the query names. For an ordinary database view, the rights to the view and its fields are checked, not the rights to the tables behind it.
+- If a table is only joined on a form, the form's menu item can still count as access to the whole table.
+- There is no access list per AI Reporting report, and anyone with the run history right sees other people's runs and their files.
+- Semantic knowledge search needs an embedding endpoint. Without one, the knowledge base is searched by keywords.
+
 ## 1.5.0.3 (November 2026)
 
 ### AI Bot access by security role

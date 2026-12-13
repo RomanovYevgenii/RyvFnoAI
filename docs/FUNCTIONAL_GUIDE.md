@@ -2,7 +2,7 @@
 
 ## Overview
 
-RyvSoft AI adds an AI-powered assistant to Dynamics 365 Finance & Operations. Users interact with the AI through a chat interface embedded in D365FO forms. The AI can query data, create and update records, generate reports, navigate forms, and execute complex multi-step workflows — all controlled by per-user permissions. This guide describes release 1.5. Version 1.6 is in validation and not yet available; the [release notes](RELEASE_NOTES.md) describe what it changes.
+RyvSoft AI adds an AI-powered assistant to Dynamics 365 Finance & Operations. Users interact with the AI through a chat interface embedded in D365FO forms. The AI can query data, create and update records, generate reports, navigate forms, and execute complex multi-step workflows — all controlled by per-user permissions. This guide describes release 1.5. The current release is 1.6; the [release notes](RELEASE_NOTES.md) describe what it changes.
 
 ---
 
@@ -417,9 +417,9 @@ Six duties come with RyvSoft AI; add them to roles of your choice.
 
 RyvSoft AI also ships the security role **AI Bot access administrator**, which maintains AI Bot access setup only.
 
-### Roles and access checks in 1.6 (in validation)
+### Roles and access checks in 1.6
 
-Version 1.6 is not yet available. It changes security as follows; see the [release notes](RELEASE_NOTES.md) for the details, the upgrade steps and the known limits.
+Version 1.6 changes security as follows; see the [release notes](RELEASE_NOTES.md) for the details, the upgrade steps and the known limits.
 
 - **Roles:** a clerk and an administrator role for each tool (AI Bot, AI workspace, AI Reporting, AI flows), plus **RyvSoft AI clerk** (all clerk duties) and **RyvSoft AI administrator** (everything). **AI Bot access administrator** and **RyvSoft AI integration** stay as they are. The duties keep their AOT names; *View the AI workspace*, *Maintain AI Reporting definitions* and *Run AI Reporting reports* are renamed **AI workspace clerk**, **AI Reporting administrator** and **AI Reporting clerk**. Building workspace pages moves from the AI Bot clerk duty to the AI workspace clerk duty, and sharing to the AI workspace administrator duty.
 - **Tables and fields:** a table needs a menu item that works with it, with the matching right; data entities use their data service rights; field rights apply to SQL, record tools, exports, widgets and report drafts.

@@ -1,8 +1,22 @@
 # RyvSoft AI — Release Notes
 
-## 1.6 — in validation (not yet available)
+## 1.6 (December 2026), current update 1.6.0.10
 
-> Version 1.6 is built and tested on our development environment. It is **not yet available to customers**: it is released once its installation tests pass. The current release is 1.5. This section describes what 1.6 will contain and may still change.
+> Version 1.6 is the current release. Its updates (1.6.0.x) are cumulative: install the newest one. Updates since the first 1.6 builds are listed under [Updates in 1.6](#updates-in-16).
+
+### Updates in 1.6
+
+**1.6.0.10**
+
+- **MCP servers can sign in with OAuth 2.1.** For a server that publishes its OAuth settings, such as Atlassian Rovo MCP, **Discover OAuth** on the MCP servers form reads them and registers the client. Each user then signs in once on **My MCP connections**, and the agent calls the server as that user. The tokens are stored encrypted per user and refreshed when they expire. Runs that nobody watches (batch, schedules, the External API) never use a user's sign-in.
+- **MCP tool calls work with servers that require a session**: the client starts the session before the first tool call and no longer sends the agent's internal arguments to the server.
+- **MCP keys of any length**: the key field is no longer cut at 260 characters (an Atlassian API token in Basic form is longer). The key is masked on the form, and a header prefix such as *Basic* is followed by a space.
+- **MCP errors say what failed** (name resolution, TLS, connection refused) instead of "One or more errors occurred".
+- **MCP servers form**: the tools grid shows only the tools of the selected server.
+
+**1.6.0.6 – 1.6.0.9**
+
+- **Web search**: the `web_search` tool searches the web through Brave Search or Tavily, with the provider and key set in AI Bot parameters, and returns results with their sources. `web_fetch` returns page text without runs of empty lines.
 
 ### Licence key (full edition)
 

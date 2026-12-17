@@ -10,7 +10,7 @@ RyvSoft AI adds an AI-powered assistant to Dynamics 365 Finance & Operations. Us
 
 ### Prerequisites
 
-- Dynamics 365 Finance & Operations 10.0.45 or later
+- Dynamics 365 Finance & Operations 10.0.49 or later (for 10.0.45 to 10.0.48, RyvSoft builds the package for your version on request)
 - System administrator role for initial setup
 - An API key from one of the supported AI providers
 

@@ -1,10 +1,18 @@
 # RyvSoft AI — Release Notes
 
-## 1.6 (December 2026), current update 1.6.0.10
+## 1.6 (December 2026), current update 1.6.1.0
 
-> Version 1.6 is the current release. Its updates (1.6.0.x) are cumulative: install the newest one. Updates since the first 1.6 builds are listed under [Updates in 1.6](#updates-in-16).
+> Version 1.6 is the current release. Its updates (1.6.x) are cumulative: install the newest one. Updates since the first 1.6 builds are listed under [Updates in 1.6](#updates-in-16).
 
 ### Updates in 1.6
+
+**1.6.1.0**
+
+- **AI Bot access setup: a user's own lines are exceptions over the roles.** *Enabled = Yes* adds the item for the user, *No* removes it, and with no line of their own the user gets what their roles give.
+- **A security role can carry a model connection.** The user's own enabled connection wins; otherwise the enabled connection of the role with the lowest priority number; otherwise the AI Bot parameters. MCP credentials stay personal.
+- **AI Bot chat as a full page**, with a tile in Workspaces.
+- **Hide tool calls in chat** in My setup.
+- The question before removing an access line names what is removed.
 
 **1.6.0.10**
 
